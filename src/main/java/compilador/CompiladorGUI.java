@@ -618,7 +618,7 @@ public class CompiladorGUI extends JFrame {
 
     /**
      * Retorna a representação exigida pelo enunciado para o símbolo encontrado
-     * no erro sintático: EOF, constante_string ou o próprio lexema do token.
+     * no erro sintático: EOF ou o próprio lexema do token (strings com aspas).
      */
     private String obterSimboloEncontrado(String texto, int posicao) {
         if (posicao < 0 || posicao >= texto.length()) {
@@ -631,9 +631,6 @@ public class CompiladorGUI extends JFrame {
             Token t = lexicoAux.nextToken();
             if (t == null) {
                 return "EOF";
-            }
-            if (t.getId() == Constants.t_constante_string) {
-                return "constante_string";
             }
             return t.getLexeme();
         } catch (LexicalError ex) {

@@ -44,8 +44,8 @@ public class Semantico implements Constants {
     private String identificador = "";
 
     /**
-     * Tabela de símbolos: identificador -> tamanho (0 = variável simples;
-     * maior que 0 = vetor com esse tamanho). LinkedHashMap preserva a ordem de
+     * Tabela de símbolos: identificador -> tamanho (0 para variável simples ou
+     * tamanho declarado do vetor na #105). LinkedHashMap preserva a ordem de
      * declaração, o que dá uma mensagem de erro determinística.
      */
     private final Map<String, Integer> tabelaSimbolos = new LinkedHashMap<>();
@@ -60,6 +60,9 @@ public class Semantico implements Constants {
      * variável) porque os índices podem ser vetores: a[ b[ i_x ] ].
      */
     private final Stack<String> pilhaVetores = new Stack<>();
+
+    /** Identificadores declarados como vetor (independente do tamanho ser 0 ou > 0). */
+    private final Set<String> vetores = new HashSet<>();
 
     /** Identificadores declarados que já foram usados (verificação 01). */
     private final Set<String> identificadoresUsados = new HashSet<>();
@@ -214,6 +217,7 @@ public class Semantico implements Constants {
             n = Integer.MAX_VALUE;
         }
         tabelaSimbolos.put(identificador, n);
+        vetores.add(identificador);
         locais.add(tipoDe(identificador) + "[] " + identificador);
 
         codigoObjeto.append("ldc.i4 ").append(tamanho).append("\n");
@@ -607,8 +611,7 @@ public class Semantico implements Constants {
     }
 
     private boolean ehVetor(String id) {
-        Integer tamanho = tabelaSimbolos.get(id);
-        return tamanho != null && tamanho > 0;
+        return vetores.contains(id);
     }
 
     private void marcarUsado(String id) {
